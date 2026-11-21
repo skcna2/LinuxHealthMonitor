@@ -10,9 +10,11 @@ class GestorSSH:
         # guardamos e estado de la conexion en el objeto self
         self.host= host
         self.usuario = usuario
-        self.ruta_clave = ruta_clave
+        # Expande el '~' una sola vez al guardar el atributo
+        self.ruta_clave = os.path.expanduser(ruta_clave)
         self.puerto = puerto
-        self.cliente : paramiko.SSHClient | None = None # Aquí se guardará el objeto real de Paramiko
+        # Aquí se guardará el objeto real de Paramiko
+        self.cliente : paramiko.SSHClient | None = None 
 
     def conectar(self) -> tuple[bool,str]:
         
@@ -49,3 +51,14 @@ class GestorSSH:
             return False, f"Error del protocolo SSH: {str(e)}"
         except Exception as e:
             return False, f"Error inesperado al conectar: {str(e)}"
+
+    def desconectar(self):
+        if self.cliente:
+            try:
+                self.cliente.close()
+                print("Se ha desconectado con éxito")
+            except Exception as e:
+                print(f"Aviso: error al cerrar la conexión SSH: {e}")
+            finally:
+                self.cliente = None
+

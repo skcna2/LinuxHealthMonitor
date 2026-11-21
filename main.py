@@ -29,7 +29,7 @@ def probarconexion():
     #Comprobamos que están todos los campos necesarios
 
     if not all([host,usuario,ruta_clave]):
-        print("no disponemos de los campos necesarios apra la conexion")
+        print("no disponemos de los campos necesarios para la conexion")
         return
 
     print(f"Conectando a {host} como usuario {usuario}")
@@ -40,4 +40,21 @@ def probarconexion():
 
     # Llamamos al metodo para conectar
 
-    exito, mensaje = gestor.conectar();
+    exito, mensaje = gestor.conectar()
+
+    print(f"Hemos conectado con {exito}, {mensaje}")
+
+    return gestor
+
+def probardesconexion(gestor):
+    if gestor:
+        gestor.desconectar()
+
+
+gestor = probarconexion()
+
+probardesconexion(gestor)
+
+
+
+    

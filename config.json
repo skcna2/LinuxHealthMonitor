@@ -3,7 +3,7 @@
         "host" : "82.70.74.47",
         "usuario" : "opc",
         "puerto" : 22,
-        "ruta_clave": "/home/pelu/.ssh/id_ed25519_OracleOCI"
+        "ruta_clave": "~/.ssh/id_ed25519_OracleOCI"
     } ,
 
     "servicios_a_comprobar":["sshd", "nginx", "podman", "crond"]
