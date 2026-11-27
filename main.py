@@ -53,6 +53,10 @@ def probardesconexion(gestor):
 
 gestor = probarconexion()
 
+if gestor:
+    exito, salida, error = gestor.ejecutar_comando("uname -a")
+    print(f"Éxito: {exito} | Salida: {salida} | Error: {error}")
+
 probardesconexion(gestor)
 
 
