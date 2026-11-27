@@ -1,5 +1,6 @@
 import paramiko
 import os
+import socket
 
 class GestorSSH:
 
@@ -62,3 +63,45 @@ class GestorSSH:
             finally:
                 self.cliente = None
 
+    #Funcion para ejecutar comandos
+    def ejecutar_comando(self, comando:str, timeout: int = 10)-> tuple[bool, str, str]:
+        """
+        Ejecuta un comando en el servidor Linux remoto de forma síncrona.
+        
+        Parámetros:
+            comando (str): Comando Bash a ejecutar (ej. 'whoami', 'free -m').
+            timeout (int): Tiempo máximo de espera en segundos.
+            
+        Retorna:
+            tuple[bool, str, str]: 
+                - exito (bool): True si el comando devolvió código de salida 0, False en caso contrario.
+                - salida (str): Salida estándar (stdout) limpia.
+                - error (str): Salida de error (stderr) o mensaje de excepción.
+        """
+        # 1. Comprobamos que haya una conexión activa antes de intentar nada
+        if not self.cliente:
+            return False, "", "No hay una conexión SSH activa con el servidor."
+
+        try:
+        # 2. Ejecutamos el comando en el canal SSH
+            stdin, stdout, stderr =  self.cliente.exec_command(comando, timeout=timeout)        
+        
+        # 3. Leemos los streams y decodificamos a UTF-8 eliminando espacios/saltos sobrantes
+            salida = stdout.read().decode("utf-8").strip()
+            error = stderr.read().decode("utf-8").strip()
+
+        # 4. Obtenemos el código de salida del comando en Linux (0 = éxito)
+            codigo_salida = stdout.channel.recv_exit_status()
+
+            if codigo_salida == 0:
+                return True, salida, error
+            else:
+                mensaje_error =  error if error else f"El comando finalizó con código de error {codigo_salida}"    
+                return False,salida, mensaje_error
+            
+        except (TimeoutError, socket.timeout):
+            return False, "", f"Tiempo de espera agotado ({timeout}s) al ejecutar: {comando}"
+        except paramiko.SSHException as e:
+            return False, "", f"Error de comunicación SSH: {str(e)}"
+        except Exception as e:
+            return False, "", f"Error inesperado al ejecutar el comando: {str(e)}"
