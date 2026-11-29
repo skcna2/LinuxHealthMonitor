@@ -1,5 +1,6 @@
 import json
 from core.gestor_ssh import GestorSSH
+from core.metricas_sistema import obtener_metricas_basicas
 
 def probarconexion():
 
@@ -51,13 +52,17 @@ def probardesconexion(gestor):
         gestor.desconectar()
 
 
-gestor = probarconexion()
 
-if gestor:
-    exito, salida, error = gestor.ejecutar_comando("uname -a")
-    print(f"Éxito: {exito} | Salida: {salida} | Error: {error}")
+if __name__ == "__main__":
+    gestor = probarconexion()
 
-probardesconexion(gestor)
+    # Comprobamos que tanto el gestor como el cliente SSH estén activos
+    if gestor and gestor.cliente:
+        metricas = obtener_metricas_basicas(gestor)
+        print("\n--- MÉTRICAS DEL SERVIDOR ---")
+        print(json.dumps(metricas, indent=4, ensure_ascii=False))
+
+    probardesconexion(gestor)
 
 
 

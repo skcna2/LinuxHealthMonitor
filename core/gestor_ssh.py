@@ -2,6 +2,7 @@ import paramiko
 import os
 import socket
 
+
 class GestorSSH:
 
     """ Clase encargada de gestionar la conexion ssh con el servidor remoto. 
