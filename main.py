@@ -1,69 +1,39 @@
 import json
 from core.gestor_ssh import GestorSSH
-from core.metricas_sistema import obtener_metricas_basicas
+from ui.ventana_principal import VentanaPrincipal
 
-def probarconexion():
 
-    print("Iniciando prueba de conexion desde main.py")
-
+def crear_gestor():
     # 1. Leemos el archivo de configuracion
-
     try:
-        with open("config.json","r") as archivo:
+        with open("config.json", "r", encoding="utf-8") as archivo:
             config = json.load(archivo)
-    
     except FileNotFoundError:
         print("Error: No se encuentra el fichero JSON")
-        return
+        return None
     except json.JSONDecodeError:
         print("Error: No se pudo descodificar el fichero")
-        return
+        return None
 
     # 2. Extraemos los datos del servidor
-
-    datos_servidor = config.get("servidor",{})
+    datos_servidor = config.get("servidor", {})
     host = datos_servidor.get("host")
     usuario = datos_servidor.get("usuario")
-    puerto = datos_servidor.get("puerto",22)
+    puerto = datos_servidor.get("puerto", 22)
     ruta_clave = datos_servidor.get("ruta_clave")
 
-    #Comprobamos que están todos los campos necesarios
+    # 3. Comprobamos que están todos los campos necesarios
+    if not all([host, usuario, ruta_clave]):
+        print("No disponemos de los campos necesarios para la conexion")
+        return None
 
-    if not all([host,usuario,ruta_clave]):
-        print("no disponemos de los campos necesarios para la conexion")
-        return
-
-    print(f"Conectando a {host} como usuario {usuario}")
-
-    # 4. Instanciamos la clase GestorSSH para llamar al metodo conectar
-    
-    gestor = GestorSSH(host= host, usuario=usuario, ruta_clave=ruta_clave, puerto=puerto)
-
-    # Llamamos al metodo para conectar
-
-    exito, mensaje = gestor.conectar()
-
-    print(f"Hemos conectado con {exito}, {mensaje}")
-
-    return gestor
-
-def probardesconexion(gestor):
-    if gestor:
-        gestor.desconectar()
-
+    # 4. Devolvemos la instancia lista para conectar desde la UI
+    return GestorSSH(host=host, usuario=usuario, ruta_clave=ruta_clave, puerto=puerto)
 
 
 if __name__ == "__main__":
-    gestor = probarconexion()
+    gestor = crear_gestor()
 
-    # Comprobamos que tanto el gestor como el cliente SSH estén activos
-    if gestor and gestor.cliente:
-        metricas = obtener_metricas_basicas(gestor)
-        print("\n--- MÉTRICAS DEL SERVIDOR ---")
-        print(json.dumps(metricas, indent=4, ensure_ascii=False))
-
-    probardesconexion(gestor)
-
-
-
-    
+    if gestor:
+        app = VentanaPrincipal(gestor_ssh=gestor)
+        app.mainloop()
