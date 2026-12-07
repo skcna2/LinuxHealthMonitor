@@ -6,9 +6,14 @@ Aplicación de escritorio en Python para monitorizar un servidor RHEL 10 de form
 - Python 3
 - CustomTkinter (interfaz)
 - Paramiko (SSH)
-- SQLite (histórico)
+- SQLite (previsto para Incremento 2)
 
-## Estado del proyecto
+## Estado del Incremento 1
 - [x] Conexión SSH
-- [x] Lectura de CPU y RAM
-- [ ] Base de datos (en progreso)
+- [x] Lectura de CPU, RAM y red
+- [x] Interfaz básica con datos en tiempo real
+
+## Ejecución rápida
+```bash
+pip install -r requirements.txt
+python main.py
