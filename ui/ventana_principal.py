@@ -191,3 +191,34 @@ class VentanaPrincipal(ctk.CTk):
         color_ram = self._obtener_color_estado(ram_est)
 
         self.lbl_ram_valor.configure(text=f"{ram_pct:.1f} %", text_color=color_ram)
+        self.barra_ram.set(min(ram_pct / 100.0, 1.0))
+        self.barra_ram.configure(progress_color=color_ram)
+        self.lbl_ram_detalle.configure(
+            text=f"{ram_usada} MB / {ram_total} MB ({ram_est})",
+            text_color=color_ram
+        )
+
+        # --- Pintar datos de Red ---
+        self.caja_red.configure(state="normal")
+        self.caja_red.delete("0.0", "end")
+
+        interfaces = metricas.get("interfaces_red", [])
+        if interfaces:
+            for item in interfaces:
+                linea = f"• Interfaz: {item['interfaz']:<12} -> IP: {item['ip']}\n"
+                self.caja_red.insert("end", linea)
+        else:
+            self.caja_red.insert("end", "No se detectaron interfaces de red IPv4 activas.")
+
+        self.caja_red.configure(state="disabled")
+
+    # 7. GESTIÓN DE ERRORES: Muestra el fallo en la cabecera sin tumbar la ventana
+    def _mostrar_error(self, mensaje: str) -> None:
+        self.btn_conectar.configure(state="normal", text="Reintentar Conexión")
+        self.lbl_estado_conexion.configure(text=f"Error: {mensaje}", text_color="#E74C3C")
+
+    # 8. CIERRE LIMPIO: Cierra la conexión SSH antes de destruir la ventana
+    def _al_cerrar(self) -> None:
+        if self.gestor_ssh:
+            self.gestor_ssh.desconectar()
+        self.destroy()
